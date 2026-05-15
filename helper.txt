@@ -1,0 +1,38 @@
+#Create dataset
+nano dataset.txt
+
+#Start Hadoop
+start-dfs.sh
+start-yarn.sh
+jps
+
+#Upload File to HDFS
+
+hdfs dfs -mkdir /input
+hdfs dfs -put dataset.txt /input
+hdfs dfs -ls /input
+
+#Write Mapper
+nano mapper.py
+chmod +x mapper.py
+
+#write Reducer
+nano reducer.py
+chmod +x reducer.py
+
+#Remove Old Output Folder
+hdfs dfs -rm -r /output
+
+#Run Hadoop Streaming
+hadoop jar $HADOOP_HOME/share/hadoop/tools/lib/hadoop-streaming-*.jar \
+-files mapper.py,reducer.py \
+-input /input \
+-output /output \
+-mapper "python3 mapper.py" \
+-reducer "python3 reducer.py"
+
+
+#View Output
+hdfs dfs -cat /output/part-00000
+
+
